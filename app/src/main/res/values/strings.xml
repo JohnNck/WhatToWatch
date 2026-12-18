@@ -7,4 +7,8 @@
     <string name="watch_youtube">Watch on YouTube</string>
     <string name="next_video">Next video</string>
     <string name="no_browser">No app available to open YouTube</string>
+    <string name="update_title">What To Watch %1$s is available</string>
+    <string name="update_message">Download the new APK to update your app.</string>
+    <string name="update_later">Later</string>
+    <string name="update_download">Download APK</string>
 </resources>
