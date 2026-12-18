@@ -11,6 +11,7 @@ import com.example.whattowatch.response.MovieModel
 import com.example.whattowatch.response.MovieResponse
 import com.example.whattowatch.response.MovieResults
 import com.example.whattowatch.response.MovieTrailerResponse
+import com.example.whattowatch.response.MovieTrailerResults
 import com.example.whattowatch.response.SeriesResponse
 import com.example.whattowatch.response.SeriesResults
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -230,26 +231,21 @@ class  MyViewModel @Inject constructor(
         } )
     }
 
-    private val _movieTrailerKey = MutableLiveData<String?>()
-    val movieTrailerKey: LiveData<String?> = _movieTrailerKey
+    // Null means the request failed. An empty list means no matching videos.
+    private val _movieTrailers = MutableLiveData<List<MovieTrailerResults>?>()
+    val movieTrailers: LiveData<List<MovieTrailerResults>?> = _movieTrailers
 
     fun fetchMovieTrailer(movieId: Int, apiKey: String) {
-        val call = repository.getMovieVideos(movieId, apiKey)
-        call.enqueue(object : Callback<MovieTrailerResponse> {
+        repository.getMovieVideos(movieId, apiKey).enqueue(object : Callback<MovieTrailerResponse> {
             override fun onResponse(
                 call: Call<MovieTrailerResponse>,
                 response: Response<MovieTrailerResponse>
             ) {
-                if (response.isSuccessful) {
-                    val trailer = response.body()?.results?.firstOrNull { it.trailerSite == "YouTube" && it.trailerType == "Trailer" }
-                    val trailerKey = trailer?.trailerKey
-                    _movieTrailerKey.value = trailerKey
-                } else {
-                    _movieTrailerKey.value = null
-                }
+                _movieTrailers.value = response.body()?.results?.rankedTrailers()
             }
+
             override fun onFailure(call: Call<MovieTrailerResponse>, t: Throwable) {
-                _movieTrailerKey.value = null
+                _movieTrailers.value = null
             }
         })
     }
@@ -273,7 +269,7 @@ class  MyViewModel @Inject constructor(
                 }
             }
             override fun onFailure(call: Call<MovieTrailerResponse>, t: Throwable) {
-                _movieTrailerKey.value = null
+                _seriesTrailerKey.value = null
             }
         })
     }

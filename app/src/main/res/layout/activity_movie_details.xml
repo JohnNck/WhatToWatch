@@ -91,54 +91,61 @@
                 app:layout_constraintEnd_toEndOf="@+id/constraintLayout2"
                 app:layout_constraintStart_toStartOf="@+id/posterMovie" />
 
-            <androidx.constraintlayout.widget.ConstraintLayout
-                android:id="@+id/trailerConstraint"
-                android:layout_width="match_parent"
-                android:layout_height="50dp"
-                app:layout_constraintBottom_toTopOf="@+id/movieTrailer"
+            <TextView
+                android:id="@+id/movieTrailerName"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="20dp"
+                android:text="@string/loading_trailers"
+                android:textColor="@color/yellow"
+                android:textSize="16sp"
+                app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent">
-
-                <TextView
-                    android:id="@+id/movieTrailerName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="TextView"
-                    android:textColor="@color/yellow"
-                    android:layout_marginTop="20dp"
-
-                    android:layout_marginStart="20dp"
-                    android:textSize="16sp"
-                    app:layout_constraintBottom_toBottomOf="parent"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </androidx.constraintlayout.widget.ConstraintLayout>
+                app:layout_constraintTop_toBottomOf="@id/posterMovie" />
 
             <WebView
                 android:id="@+id/movieTrailer"
-                android:layout_width="match_parent"
-                android:layout_height="200dp"
-                android:layout_margin="25dp"
-                android:padding="20dp"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.0"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="10dp"
+                android:background="@android:color/black"
+                android:visibility="gone"
+                app:layout_constraintDimensionRatio="H,16:9"
+                app:layout_constraintHeight_min="200dp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/movieImages"
-                app:layout_constraintVertical_bias="0.0">
-
-            </WebView>
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/movieImages"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_marginTop="12dp"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintHorizontal_bias="0.0"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/posterMovie" />
+                app:layout_constraintTop_toBottomOf="@id/movieTrailerName" />
 
+            <LinearLayout
+                android:id="@+id/trailerActions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="8dp"
+                android:gravity="center_vertical"
+                app:layout_constraintTop_toBottomOf="@id/movieTrailer">
+
+                <Button
+                    android:id="@+id/openTrailer"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/watch_youtube"
+                    android:textAllCaps="false"
+                    android:textColor="@color/yellow"
+                    android:visibility="gone" />
+
+                <Button
+                    android:id="@+id/nextTrailer"
+                    style="?android:attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/next_video"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:visibility="gone" />
+            </LinearLayout>
             <TextView
                 android:id="@+id/movieOverviewText"
                 android:layout_width="wrap_content"
@@ -148,7 +155,7 @@
                 android:textColor="@color/yellow"
                 android:textSize="16sp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/movieTrailer" />
+                app:layout_constraintTop_toBottomOf="@id/trailerActions" />
 
             <TextView
                 android:id="@+id/movieSummary"

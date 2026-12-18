@@ -52,6 +52,8 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.viewpager2)
     implementation(libs.androidx.ui.test.android)
+    implementation(libs.androidx.fragment.testing)
+    implementation(libs.androidx.junit.ktx)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
@@ -78,7 +80,7 @@ dependencies {
     implementation (libs.androidx.activity.ktx)
     implementation (libs.androidx.fragment.ktx)
     androidTestImplementation (libs.androidx.espresso.core.v350)
-
+    testImplementation (libs.mockito.kotlin)
 configurations.all {
     resolutionStrategy {
         force ("androidx.test.espresso:espresso-core:3.5.0") // Use the version compatible with your project

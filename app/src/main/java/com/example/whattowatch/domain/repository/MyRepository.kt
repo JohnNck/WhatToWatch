@@ -27,7 +27,7 @@ interface MyRepository{
     fun getMoviesGenres(apiKey: String) : Call<GenresResponse>
     fun getSeriesGenres(apiKey: String) : Call<GenresResponse>
     fun getDiscoverMovies(apiKey: String,page : Int, genreIds: String) : Call<MovieResponse>
-        fun getDiscoverSeries(apiKey: String,page : Int, genreIds: String) : Call<SeriesResponse>
+    fun getDiscoverSeries(apiKey: String,page : Int, genreIds: String) : Call<SeriesResponse>
 }
 
 class MyRepositoryImpl @Inject constructor(

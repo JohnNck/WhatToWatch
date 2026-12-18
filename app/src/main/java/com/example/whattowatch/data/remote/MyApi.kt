@@ -94,5 +94,4 @@ interface MyApi {
 
     @GET(DISCOVER_SERIES)
     fun getDiscoverSeries(@Query("api_key") apiKey : String, @Query("page") page : Int, @Query("with_genres") genreIds: String ) : Call<SeriesResponse>
-
 }

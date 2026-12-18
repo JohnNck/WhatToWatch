@@ -1,7 +1,12 @@
 package com.example.whattowatch.ui.activity
 
 import android.os.Bundle
-import android.webkit.WebSettings
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.widget.Button
+import android.widget.Toast
+import androidx.core.view.isVisible
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ImageView
@@ -39,7 +44,7 @@ class MovieDetailsActivity : AppCompatActivity() {
         movieTitle.text = title
         movieOverview.text = overview
         movieScore.text = String.format("%.1f/10", score)
-        movieTrailerName.text = "$title Trailer"
+
 
         val fullPosterUrl = "https://image.tmdb.org/t/p/w500$poster"
         Glide.with(this)
@@ -52,25 +57,61 @@ class MovieDetailsActivity : AppCompatActivity() {
         backArrow.setOnClickListener {
             finish()
         }
-        setupWebView(movieTrailer)
-        fetchMovieTrailer(movieId, apiKey)
-    }
-
-    private fun setupWebView(movieTrailer: WebView) {
+        val open = findViewById<Button>(R.id.openTrailer)
+        val next = findViewById<Button>(R.id.nextTrailer)
         movieTrailer.settings.javaScriptEnabled = true
-        movieTrailer.settings.mediaPlaybackRequiresUserGesture = false
-        movieTrailer.settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+        movieTrailer.settings.domStorageEnabled = true
         movieTrailer.webViewClient = WebViewClient()
-        myViewModel.movieTrailerKey.observe(this) { trailerKey ->
-            if (!trailerKey.isNullOrEmpty()) {
-                val youtubeUrl = "https://www.youtube.com/embed/$trailerKey"
-                movieTrailer.loadUrl(youtubeUrl)
+
+        myViewModel.movieTrailers.observe(this) { videos ->
+            movieTrailer.isVisible = !videos.isNullOrEmpty()
+            next.isVisible = videos.orEmpty().size > 1
+            open.isVisible = videos?.isEmpty() != true
+            if (videos == null) {
+                movieTrailerName.setText(R.string.trailer_error)
+                open.setText(R.string.retry_trailer)
+                open.setOnClickListener {
+                    open.isVisible = false
+                    movieTrailerName.setText(R.string.loading_trailers)
+                    myViewModel.fetchMovieTrailer(movieId, apiKey)
+                }
+            } else if (videos.isEmpty()) {
+                movieTrailerName.setText(R.string.no_trailer)
             } else {
-                movieTrailer.loadData("<h3>No trailer available</h3>", "text/html", "UTF-8")
+                open.setText(R.string.watch_youtube)
+                fun showVideo(index: Int) {
+                    val video = videos[index]
+                    movieTrailerName.text = video.trailerName.orEmpty().ifBlank { video.trailerType }
+                    val key = video.trailerKey
+                    movieTrailer.loadUrl(
+                        "https://www.youtube.com/embed/$key?playsinline=1",
+                        mapOf("Referer" to "https://$packageName/")
+                    )
+                    open.setOnClickListener {
+                        val uri = Uri.parse("https://www.youtube.com/watch?v=$key")
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, uri))
+                        } catch (_: ActivityNotFoundException) {
+                            Toast.makeText(this, R.string.no_browser, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    next.setOnClickListener { showVideo((index + 1) % videos.size) }
+                }
+                showVideo(0)
             }
         }
+        if (myViewModel.movieTrailers.value == null) {
+            myViewModel.fetchMovieTrailer(movieId, apiKey)
+        }
     }
-    private fun fetchMovieTrailer(movieId: Int, apiKey: String) {
-        myViewModel.fetchMovieTrailer(movieId, apiKey)
+
+    override fun onPause() {
+        findViewById<WebView>(R.id.movieTrailer).onPause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        findViewById<WebView>(R.id.movieTrailer).onResume()
     }
 }

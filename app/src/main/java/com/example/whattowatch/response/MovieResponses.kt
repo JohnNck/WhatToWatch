@@ -59,6 +59,7 @@ data class MovieTrailerResults(
     @SerializedName("name") val trailerName :String,
     @SerializedName("site") val trailerSite :String,
     @SerializedName("type") val trailerType :String,
+    @SerializedName("official") val official: Boolean = false,
 ): Serializable
 
 data class GenresResponse(

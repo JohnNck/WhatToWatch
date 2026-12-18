@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">what to watch</string>
+    <string name="loading_trailers">Loading trailers…</string>
+    <string name="no_trailer">No trailer available</string>
+    <string name="trailer_error">Couldn’t load trailers</string>
+    <string name="retry_trailer">Retry</string>
+    <string name="watch_youtube">Watch on YouTube</string>
+    <string name="next_video">Next video</string>
+    <string name="no_browser">No app available to open YouTube</string>
 </resources>
