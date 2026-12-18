@@ -13,9 +13,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import android.view.View
 import android.widget.TextView
-import android.widget.ImageView
-import com.bumptech.glide.Glide
-import com.example.whattowatch.adapters.displayMeta
+import androidx.viewpager2.widget.ViewPager2
+import com.example.whattowatch.adapters.SpotlightAdapter
+import com.example.whattowatch.adapters.slideNumber
+import kotlinx.coroutines.Job
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -67,45 +68,63 @@ abstract class CatalogFragment : Fragment(R.layout.fragment_movies) {
         navigateToDetails: (T) -> Unit
     ) = with(ui) {
         var movies = emptyList<T>()
-        var slides = emptyList<T>()
-        var index = 0
+        var count = 0
+        var timer: Job? = null
 
-        fun showSlide() {
-            spotlight.isVisible = slides.isNotEmpty()
-            if (slides.isEmpty()) return
-            val movie = slides[index]
-            Glide.with(featureImage)
-                .load("https://image.tmdb.org/t/p/w1280${movie.backdropPath}")
-                .transition(com.bumptech.glide.load.resource.drawable.DrawableTransitionOptions.withCrossFade())
-                .into(featureImage)
-            featureTitle.text = movie.displayTitle
-            featureMeta.text = movie.displayMeta()
-            spotlight.setOnClickListener { navigateToDetails(movie) }
-            featureDetails.setOnClickListener { navigateToDetails(movie) }
-            rotation.isVisible = slides.size > 1
-            rotation.text = "${index + 1} / ${slides.size}     " + if (paused) "▶" else "Ⅱ"
+        fun updateCounter(position: Int) {
+            rotation.isVisible = count > 1
+            rotation.text = "${slideNumber(position, count)} / $count     " + if (paused) "▶" else "Ⅱ"
             rotation.contentDescription = getString(if (paused) R.string.resume_feature else R.string.pause_feature)
         }
 
-        fun feature(list: List<T>) {
-            slides = list.filter { !it.backdropPath.isNullOrBlank() }.take(5)
-            index = 0
-            showSlide()
-        }
-        rotation.setOnClickListener {
-            paused = !paused
-            showSlide()
-        }
-        viewLifecycleOwner.lifecycleScope.launch {
-            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                while (true) {
-                    delay(7000)
-                    if (!paused && slides.size > 1 && root.scrollY < spotlight.bottom) {
-                        index = (index + 1) % slides.size
-                        showSlide()
+        fun restartTimer() {
+            timer?.cancel()
+            if (paused || count < 2) return
+            timer = viewLifecycleOwner.lifecycleScope.launch {
+                viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                    do {
+                        delay(7000)
+                    } while (root.scrollY >= spotlight.bottom)
+                    if (featurePager.scrollState == ViewPager2.SCROLL_STATE_IDLE) {
+                        featurePager.setCurrentItem(featurePager.currentItem + 1, true)
                     }
                 }
             }
+        }
+
+        featurePager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
+            override fun onPageSelected(position: Int) = updateCounter(position)
+
+            override fun onPageScrollStateChanged(state: Int) {
+                if (state != ViewPager2.SCROLL_STATE_IDLE) {
+                    timer?.cancel()
+                    return
+                }
+                // Move from the duplicate edge to its identical real page without animation.
+                if (count > 1) {
+                    val position = featurePager.currentItem
+                    val realPage = slideNumber(position, count)
+                    if (position != realPage) featurePager.setCurrentItem(realPage, false)
+                }
+                restartTimer()
+            }
+        })
+
+        fun feature(list: List<T>) {
+            val slides = list.filter { !it.backdropPath.isNullOrBlank() }.take(5)
+            count = slides.size
+            spotlight.isVisible = count > 0
+            featurePager.adapter = SpotlightAdapter(slides, navigateToDetails)
+            featurePager.isUserInputEnabled = count > 1
+            featurePager.setCurrentItem(if (count > 1) 1 else 0, false)
+            updateCounter(featurePager.currentItem)
+            restartTimer()
+        }
+
+        rotation.setOnClickListener {
+            paused = !paused
+            updateCounter(featurePager.currentItem)
+            restartTimer()
         }
         current.observe(viewLifecycleOwner) {
             movies = it
