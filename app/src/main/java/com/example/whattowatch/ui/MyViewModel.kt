@@ -1,4 +1,3 @@
-
 package com.example.whattowatch.ui
 
 import androidx.lifecycle.LiveData
@@ -232,44 +231,21 @@ class  MyViewModel @Inject constructor(
     }
 
     // Null means the request failed. An empty list means no matching videos.
-    private val _movieTrailers = MutableLiveData<List<MovieTrailerResults>?>()
-    val movieTrailers: LiveData<List<MovieTrailerResults>?> = _movieTrailers
+    private val _trailers = MutableLiveData<List<MovieTrailerResults>?>()
+    val trailers: LiveData<List<MovieTrailerResults>?> = _trailers
 
-    fun fetchMovieTrailer(movieId: Int, apiKey: String) {
-        repository.getMovieVideos(movieId, apiKey).enqueue(object : Callback<MovieTrailerResponse> {
+    fun fetchTrailers(id: Int, apiKey: String, series: Boolean) {
+        val videos = if (series) repository.getSeriesVideos(id, apiKey) else repository.getMovieVideos(id, apiKey)
+        videos.enqueue(object : Callback<MovieTrailerResponse> {
             override fun onResponse(
                 call: Call<MovieTrailerResponse>,
                 response: Response<MovieTrailerResponse>
             ) {
-                _movieTrailers.value = response.body()?.results?.rankedTrailers()
+                _trailers.value = response.body()?.results?.rankedTrailers(includeCredits = series)
             }
 
             override fun onFailure(call: Call<MovieTrailerResponse>, t: Throwable) {
-                _movieTrailers.value = null
-            }
-        })
-    }
-
-    private val _seriesTrailerKey = MutableLiveData<String?>()
-    val seriesTrailerKey: LiveData<String?> = _seriesTrailerKey
-
-    fun fetchSeriesTrailer(seriesId: Int, apiKey: String) {
-        val call = repository.getSeriesVideos(seriesId, apiKey)
-        call.enqueue(object : Callback<MovieTrailerResponse> {
-            override fun onResponse(
-                call: Call<MovieTrailerResponse>,
-                response: Response<MovieTrailerResponse>
-            ) {
-                if (response.isSuccessful) {
-                    val trailer = response.body()?.results?.firstOrNull { it.trailerSite == "YouTube" && (it.trailerType == "Trailer" || it.trailerType == "Opening Credits")}
-                    val trailerKey = trailer?.trailerKey
-                    _seriesTrailerKey.value = trailerKey
-                } else {
-                    _seriesTrailerKey.value = null
-                }
-            }
-            override fun onFailure(call: Call<MovieTrailerResponse>, t: Throwable) {
-                _seriesTrailerKey.value = null
+                _trailers.value = null
             }
         })
     }
@@ -298,7 +274,7 @@ class  MyViewModel @Inject constructor(
         repository.getSeriesGenres(apiKey).enqueue(object : Callback<GenresResponse> {
             override fun onResponse(call: Call<GenresResponse>, response: Response<GenresResponse>) {
                 if (response.isSuccessful) {
-                    _seriesGenres.value = response.body()?.genres
+                    _seriesGenres.value = response.body()?.genres.orEmpty()
                 }
             }
             override fun onFailure(call: Call<GenresResponse>, t: Throwable) {
@@ -310,15 +286,18 @@ class  MyViewModel @Inject constructor(
     private val _movieSearchResults = MutableLiveData<List<MovieResults>?>()
     val movieSearchResults: MutableLiveData<List<MovieResults>?> get() = _movieSearchResults
 
+    private var movieQuery: Call<MovieResponse>? = null
+
     fun searchMovies(apiKey: String, query: String) {
-        repository.getMovieSearch(apiKey, query).enqueue(object : Callback<MovieResponse> {
+        movieQuery?.cancel()
+        movieQuery = repository.getMovieSearch(apiKey, query)
+        movieQuery?.enqueue(object : Callback<MovieResponse> {
             override fun onResponse(call: Call<MovieResponse>, response: Response<MovieResponse>) {
-                if (response.isSuccessful) {
-                    val results = response.body()?.results
-                    _movieSearchResults.value = results
-                }
+                if (call !== movieQuery) return
+                _movieSearchResults.value = response.body()?.results.orEmpty()
             }
             override fun onFailure(call: Call<MovieResponse>, t: Throwable) {
+                if (call !== movieQuery) return
                 _movieSearchResults.value = emptyList()
             }
         })
@@ -327,15 +306,18 @@ class  MyViewModel @Inject constructor(
     private val _seriesSearchResults = MutableLiveData<List<SeriesResults>?>()
     val seriesSearchResults: MutableLiveData<List<SeriesResults>?> get() = _seriesSearchResults
 
+    private var seriesQuery: Call<SeriesResponse>? = null
+
     fun searchSeries(apiKey: String, query: String) {
-        repository.getSeriesSearch(apiKey, query).enqueue(object : Callback<SeriesResponse> {
+        seriesQuery?.cancel()
+        seriesQuery = repository.getSeriesSearch(apiKey, query)
+        seriesQuery?.enqueue(object : Callback<SeriesResponse> {
             override fun onResponse(call: Call<SeriesResponse>, response: Response<SeriesResponse>) {
-                if (response.isSuccessful) {
-                    val results = response.body()?.results
-                    _seriesSearchResults.value = results
-                }
+                if (call !== seriesQuery) return
+                _seriesSearchResults.value = response.body()?.results.orEmpty()
             }
             override fun onFailure(call: Call<SeriesResponse>, t: Throwable) {
+                if (call !== seriesQuery) return
                 _seriesSearchResults.value = emptyList()
             }
         })
@@ -355,10 +337,15 @@ class  MyViewModel @Inject constructor(
     val discoverMoviesTotalPages: LiveData<Int> = _discoverMoviesTotalPages
 
 
+    private var movieDiscovery: Call<MovieResponse>? = null
+
     fun discoverMoviesByGenres(apiKey: String,page : Int, genreIds: List<Int>) {
         val genreQuery = genreIds.joinToString(",")
-        repository.getDiscoverMovies(apiKey, page,genreQuery).enqueue(object : Callback<MovieResponse> {
+        movieDiscovery?.cancel()
+        movieDiscovery = repository.getDiscoverMovies(apiKey, page, genreQuery)
+        movieDiscovery?.enqueue(object : Callback<MovieResponse> {
             override fun onResponse(call: Call<MovieResponse>, response: Response<MovieResponse>) {
+                if (call !== movieDiscovery) return
                 if (response.isSuccessful) {
                     val results = response.body()?.results
                     _movieDiscoverResults.value = results ?: emptyList()
@@ -371,6 +358,7 @@ class  MyViewModel @Inject constructor(
             }
 
             override fun onFailure(call: Call<MovieResponse>, t: Throwable) {
+                if (call !== movieDiscovery) return
                 _movieDiscoverResults.value = emptyList()
                 _discoverMoviesTotalPages.value = 1
             }
@@ -378,10 +366,15 @@ class  MyViewModel @Inject constructor(
     }
 
 
+    private var seriesDiscovery: Call<SeriesResponse>? = null
+
     fun discoverSeriesByGenres(apiKey: String,page : Int, genreIds: List<Int>) {
         val genreQuery = genreIds.joinToString(",")
-        repository.getDiscoverSeries(apiKey,page, genreQuery).enqueue(object : Callback<SeriesResponse> {
+        seriesDiscovery?.cancel()
+        seriesDiscovery = repository.getDiscoverSeries(apiKey,page, genreQuery)
+        seriesDiscovery?.enqueue(object : Callback<SeriesResponse> {
             override fun onResponse(call: Call<SeriesResponse>, response: Response<SeriesResponse>) {
+                if (call !== seriesDiscovery) return
                 if (response.isSuccessful) {
                     val results = response.body()?.results
                     _seriesDiscoverResults.value = results ?: emptyList()
@@ -394,6 +387,7 @@ class  MyViewModel @Inject constructor(
             }
 
             override fun onFailure(call: Call<SeriesResponse>, t: Throwable) {
+                if (call !== seriesDiscovery) return
                 _seriesDiscoverResults.value = emptyList()
                 _discoverSeriesTotalPages.value = 1
             }
@@ -401,4 +395,3 @@ class  MyViewModel @Inject constructor(
     }
 
 }
-

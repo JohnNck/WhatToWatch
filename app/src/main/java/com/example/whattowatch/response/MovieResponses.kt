@@ -19,29 +19,41 @@ data class MovieResponse(
     @SerializedName("total_pages") val totalPages: Int,
 ): Serializable
 
+interface CatalogItem {
+    val displayTitle: String
+    val backdropPath: String?
+    val releaseDate: String?
+    val voteAverage: Float
+}
+
 data class MovieResults(
     @SerializedName("total_results") val totalResults :String,
     @SerializedName("title") val title :String,
     @SerializedName("id") val movieId : Int,
     @SerializedName("overview") val overView :String,
     @SerializedName("poster_path") val posterPath :String,
-    @SerializedName("release_date") val releaseDate :String,
-    @SerializedName("backdrop_path") val backdropPath :String,
-    @SerializedName("vote_average") val voteAverage: Float,
+    @SerializedName("release_date") override val releaseDate :String,
+    @SerializedName("backdrop_path") override val backdropPath :String,
+    @SerializedName("vote_average") override val voteAverage: Float,
     @SerializedName("genre_ids")  val genreIds: List<Int>,
 
-): Serializable
+): Serializable, CatalogItem {
+    override val displayTitle get() = title
+}
+
 data class SeriesResults(
     @SerializedName("id") val seriesId :Int,
     @SerializedName("total_results") val totalResults :String,
     @SerializedName("name") val name :String,
     @SerializedName("poster_path") val posterPath :String,
     @SerializedName("overview") val overView :String,
-    @SerializedName("release_date") val releaseDate :String,
-    @SerializedName("backdrop_path") val backdropPath :String,
-    @SerializedName("vote_average") val voteAverage: Float,
+    @SerializedName("first_air_date") override val releaseDate :String,
+    @SerializedName("backdrop_path") override val backdropPath :String,
+    @SerializedName("vote_average") override val voteAverage: Float,
     @SerializedName("genre_ids")  val genreIds: List<Int>,
-    ): Serializable
+    ): Serializable, CatalogItem {
+    override val displayTitle get() = name
+}
 
 data class SeriesResponse(
     @SerializedName("results") val results: List<SeriesResults>,

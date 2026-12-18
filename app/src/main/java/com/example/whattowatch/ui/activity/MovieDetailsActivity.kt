@@ -20,7 +20,10 @@ import com.example.whattowatch.util.Credentials
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class MovieDetailsActivity : AppCompatActivity() {
+class MovieDetailsActivity : CatalogDetailsActivity()
+
+abstract class CatalogDetailsActivity : AppCompatActivity() {
+    protected open val series = false
     private val myViewModel: MyViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,7 +38,7 @@ class MovieDetailsActivity : AppCompatActivity() {
         val movieScore: TextView = findViewById(R.id.score)
         val apiKey = Credentials.API_KEY
 
-        val title = intent.getStringExtra("title")
+        val title = intent.getStringExtra(if (series) "name" else "title")
         val overview = intent.getStringExtra("overview")
         val poster = intent.getStringExtra("poster_path")
         val score = intent.getFloatExtra("vote_average", 0.0f)
@@ -43,10 +46,15 @@ class MovieDetailsActivity : AppCompatActivity() {
 
         movieTitle.text = title
         movieOverview.text = overview
-        movieScore.text = String.format("%.1f/10", score)
+        movieScore.text = listOfNotNull(
+            if (score > 0) "★ %.1f / 10".format(score) else null,
+            intent.getStringExtra("release_date")?.take(4)?.takeIf { it.length == 4 }
+        ).joinToString("   ·   ")
 
 
-        val fullPosterUrl = "https://image.tmdb.org/t/p/w500$poster"
+        val backdrop = intent.getStringExtra("backdrop_path")
+        val fullPosterUrl = if (backdrop.isNullOrBlank()) "https://image.tmdb.org/t/p/w500$poster"
+            else "https://image.tmdb.org/t/p/w1280$backdrop"
         Glide.with(this)
             .load(fullPosterUrl)
             .error(R.drawable.image_not_supported)
@@ -63,7 +71,7 @@ class MovieDetailsActivity : AppCompatActivity() {
         movieTrailer.settings.domStorageEnabled = true
         movieTrailer.webViewClient = WebViewClient()
 
-        myViewModel.movieTrailers.observe(this) { videos ->
+        myViewModel.trailers.observe(this) { videos ->
             movieTrailer.isVisible = !videos.isNullOrEmpty()
             next.isVisible = videos.orEmpty().size > 1
             open.isVisible = videos?.isEmpty() != true
@@ -73,7 +81,7 @@ class MovieDetailsActivity : AppCompatActivity() {
                 open.setOnClickListener {
                     open.isVisible = false
                     movieTrailerName.setText(R.string.loading_trailers)
-                    myViewModel.fetchMovieTrailer(movieId, apiKey)
+                    myViewModel.fetchTrailers(movieId, apiKey, series)
                 }
             } else if (videos.isEmpty()) {
                 movieTrailerName.setText(R.string.no_trailer)
@@ -100,8 +108,8 @@ class MovieDetailsActivity : AppCompatActivity() {
                 showVideo(0)
             }
         }
-        if (myViewModel.movieTrailers.value == null) {
-            myViewModel.fetchMovieTrailer(movieId, apiKey)
+        if (myViewModel.trailers.value == null) {
+            myViewModel.fetchTrailers(movieId, apiKey, series)
         }
     }
 

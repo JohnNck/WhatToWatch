@@ -25,7 +25,8 @@ class GenreAdapter(
         val genre = genreList[position]
         holder.genreName.text = genre.name
         val isSelected = selectedGenres.contains(genre)
-        val textColor = if (isSelected) R.color.yellow else R.color.white
+        holder.genreName.isSelected = isSelected
+        val textColor = if (isSelected) R.color.black else R.color.white
         holder.genreName.setTextColor(ContextCompat.getColor(holder.itemView.context, textColor))
         holder.itemView.setOnClickListener {
             if (isSelected) {

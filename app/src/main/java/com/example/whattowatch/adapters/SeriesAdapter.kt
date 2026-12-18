@@ -16,13 +16,14 @@ class SeriesAdapter(
 ) : RecyclerView.Adapter<SeriesAdapter.SeriesViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SeriesViewHolder {
-        val view = LayoutInflater.from(parent.context).inflate(R.layout.series_item, parent, false)
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.movie_poster_card, parent, false)
         return SeriesViewHolder(view)
     }
 
     override fun onBindViewHolder(holder: SeriesViewHolder, position: Int) {
         val series = seriesList[position]
         holder.seriesTitle.text = series.name
+        holder.itemView.findViewById<TextView>(R.id.posterMeta).text = series.displayMeta()
         val posterUrl = "https://image.tmdb.org/t/p/w500${series.posterPath}"
         Glide.with(holder.itemView.context)
             .load(posterUrl)
@@ -38,7 +39,7 @@ class SeriesAdapter(
     }
 
     class SeriesViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val seriesTitle: TextView = itemView.findViewById(R.id.SeriesTitle)
-        val seriesPoster: ImageView = itemView.findViewById(R.id.seriesPoster)
+        val seriesTitle: TextView = itemView.findViewById(R.id.movieTitle)
+        val seriesPoster: ImageView = itemView.findViewById(R.id.moviePoster)
     }
 }

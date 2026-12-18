@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.whattowatch.R
 import com.example.whattowatch.response.MovieResults
+import com.example.whattowatch.response.CatalogItem
 
 class MovieAdapter(
     private var movieList: List<MovieResults>,
@@ -16,13 +17,14 @@ class MovieAdapter(
 ) : RecyclerView.Adapter<MovieAdapter.MovieViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MovieViewHolder {
-        val view = LayoutInflater.from(parent.context).inflate(R.layout.movie_item, parent, false)
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.movie_poster_card, parent, false)
         return MovieViewHolder(view)
     }
 
     override fun onBindViewHolder(holder: MovieViewHolder, position: Int) {
         val movie = movieList[position]
         holder.movieTitle.text = movie.title
+        holder.meta.text = movie.displayMeta()
         val posterUrl = "https://image.tmdb.org/t/p/w500${movie.posterPath}"
         Glide.with(holder.itemView.context)
             .load(posterUrl)
@@ -36,6 +38,7 @@ class MovieAdapter(
 
     override fun getItemCount(): Int = movieList.size
     class MovieViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val meta: TextView = itemView.findViewById(R.id.posterMeta)
         val movieTitle: TextView = itemView.findViewById(R.id.movieTitle)
         val moviePoster: ImageView = itemView.findViewById(R.id.moviePoster)
     }
@@ -45,3 +48,8 @@ class MovieAdapter(
         notifyDataSetChanged()
     }
 }
+
+internal fun CatalogItem.displayMeta(): String = listOfNotNull(
+    if (voteAverage > 0) "★ %.1f".format(voteAverage) else null,
+    releaseDate.orEmpty().take(4).takeIf { it.length == 4 }
+).joinToString("   ·   ")

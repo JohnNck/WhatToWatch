@@ -17,13 +17,14 @@ class SearchSeriesAdapter(
     private val searchSeriesList = mutableListOf<SeriesResults>()
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): SearchSeriesViewHolder {
-        val view = LayoutInflater.from(parent.context).inflate(R.layout.movie_item, parent, false)
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.movie_poster_card, parent, false)
         return SearchSeriesViewHolder(view)
     }
 
     override fun onBindViewHolder(holder: SearchSeriesViewHolder, position: Int) {
         val series = searchSeriesList[position]
         holder.seriesTitle.text = series.name
+        holder.itemView.findViewById<TextView>(R.id.posterMeta).text = series.displayMeta()
 
         val posterUrl = "https://image.tmdb.org/t/p/w500${series.posterPath}"
         Glide.with(holder.itemView.context)

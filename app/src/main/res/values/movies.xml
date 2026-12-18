@@ -1,0 +1,27 @@
+<resources>
+    <string name="brand">What to Watch</string>
+    <string name="spotlight">IN THE SPOTLIGHT</string>
+    <string name="details">View details</string>
+    <string name="now_showing">Now playing</string>
+    <string name="top_rated">Top rated</string>
+    <string name="popular_movies">Popular movies</string>
+    <string name="coming_soon">Coming soon</string>
+    <string name="previous_page">Previous page</string>
+    <string name="next_page">Next page</string>
+    <string name="all_genres">All</string>
+    <string name="pause_feature">Pause slideshow</string>
+    <string name="resume_feature">Resume slideshow</string>
+    <string name="loading_genre">Loading…</string>
+    <string name="no_movies">No movies found</string>
+    <string name="overview_heading">Overview</string>
+    <string name="navigate_back">Go back</string>
+    <string name="video_heading">Trailers</string>
+    <string name="tv_heading">TV Series</string>
+    <string name="series_heading">TV Series</string>
+    <string name="movies_heading">Movies</string>
+    <string name="airing_today">Airing today</string>
+    <string name="popular_tv">Popular series</string>
+    <string name="search_heading">Search</string>
+    <string name="find_titles">Search movies and TV series</string>
+    <string name="no_results">No results found</string>
+</resources>

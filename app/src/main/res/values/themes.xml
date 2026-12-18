@@ -5,5 +5,8 @@
         <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
     </style>
 
-    <style name="Theme.WhatToWatch" parent="Base.Theme.WhatToWatch" />
+    <style name="Theme.WhatToWatch" parent="Base.Theme.WhatToWatch">
+        <item name="android:statusBarColor">#090A10</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
 </resources>
